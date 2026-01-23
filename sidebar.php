@@ -1,24 +1,22 @@
 <?php
 /**
- * The sidebar containing the main widget area.
+ * The Sidebar containing the main widget areas.
  *
- * @link https://developer.wordpress.org/themes/basics/template-files/#template-partials
- *
- * @package Acme Themes
- * @subpackage Beauty Studio
+ * @package Hestia
+ * @since Hestia 1.0.0
+ * @modified 1.1.30
  */
 
-if ( ! is_active_sidebar( 'beauty-studio-sidebar' ) ) {
-	return;
-}
-$sidebar_layout = beauty_studio_sidebar_selection();
-if( $sidebar_layout == 'both-sidebar' ) {
-	echo '</div>';
-}
-if( $sidebar_layout == "right-sidebar" || $sidebar_layout == "both-sidebar" || empty( $sidebar_layout ) ) : ?>
-    <div id="secondary-right" class="at-fixed-width widget-area sidebar secondary-sidebar" role="complementary">
-        <div id="sidebar-section-top" class="widget-area sidebar clearfix">
-			<?php dynamic_sidebar( 'beauty-studio-sidebar' ); ?>
-        </div>
-    </div>
-<?php endif;
+$sidebar_class = apply_filters( 'hestia_filter_blog_sidebar_classes', 'col-md-3 blog-sidebar-wrapper' );
+if ( is_active_sidebar( 'sidebar-1' ) ) { ?>
+	<div class="<?php echo esc_attr( $sidebar_class ); ?>">
+		<aside id="secondary" class="blog-sidebar" role="complementary">
+			<?php do_action( 'hestia_before_sidebar_content' ); ?>
+			<?php dynamic_sidebar( 'sidebar-1' ); ?>
+			<?php do_action( 'hestia_after_sidebar_content' ); ?>
+		</aside><!-- .sidebar .widget-area -->
+	</div>
+	<?php
+} elseif ( is_customize_preview() ) {
+	hestia_sidebar_placeholder( 'col-md-offset-1', 'sidebar-1' );
+} ?>

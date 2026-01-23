@@ -1,158 +1,238 @@
 <?php
 /**
- * Beauty Studio functions and definitions.
+ * Hestia functions and definitions
  *
- * @link https://developer.wordpress.org/themes/basics/theme-functions/
- *
- * @package Acme Themes
- * @subpackage Beauty Studio
+ * @package Hestia
+ * @since   Hestia 1.0
  */
+
+define( 'HESTIA_VERSION', '3.3.3' );
+define( 'HESTIA_VENDOR_VERSION', '1.0.2' );
+define( 'HESTIA_PHP_INCLUDE', trailingslashit( get_template_directory() ) . 'inc/' );
+define( 'HESTIA_ASSETS_URL', trailingslashit( get_template_directory_uri() ) . 'assets/' );
+define( 'HESTIA_CORE_DIR', HESTIA_PHP_INCLUDE . 'core/' );
+define( 'HESTIA_PRODUCT_SLUG', basename( trailingslashit( get_template_directory() ) ) );
+
+if ( ! defined( 'HESTIA_DEBUG' ) ) {
+	define( 'HESTIA_DEBUG', false );
+}
+
+// Load hooks
+require_once( HESTIA_PHP_INCLUDE . 'hooks/hooks.php' );
+
+// Load Helper Globally Scoped Functions
+require_once( HESTIA_PHP_INCLUDE . 'helpers/sanitize-functions.php' );
+require_once( HESTIA_PHP_INCLUDE . 'helpers/layout-functions.php' );
+
+if ( class_exists( 'WooCommerce', false ) ) {
+	require_once( HESTIA_PHP_INCLUDE . 'compatibility/woocommerce/functions.php' );
+}
+
+if ( function_exists( 'max_mega_menu_is_enabled' ) ) {
+	require_once( HESTIA_PHP_INCLUDE . 'compatibility/max-mega-menu/functions.php' );
+}
+
+// Load starter content
+require_once( HESTIA_PHP_INCLUDE . 'compatibility/class-hestia-starter-content.php' );
+
 
 /**
- * Require init.
+ * Adds notice for PHP < 5.3.29 hosts.
  */
+function hestia_no_support_5_3() {
+	$message = __( 'Hey, we\'ve noticed that you\'re running an outdated version of PHP which is no longer supported. Make sure your site is fast and secure, by upgrading PHP to the latest version.', 'hestia' );
+
+	printf( '<div class="error"><p>%1$s</p></div>', esc_html( $message ) );
+}
+
+
+if ( version_compare( PHP_VERSION, '5.3.29' ) < 0 ) {
+	/**
+	 * Add notice for PHP upgrade.
+	 */
+	add_filter( 'template_include', '__return_null', 99 );
+	switch_theme( WP_DEFAULT_THEME );
+	unset( $_GET['activated'] );
+	add_action( 'admin_notices', 'hestia_no_support_5_3' );
+
+	return;
+}
 
 /**
- * Default Theme layout options
+ * Begins execution of the theme core.
  *
- * @since Beauty Studio 1.0.0
+ * Since everything within the plugin is registered via hooks,
+ * then kicking off the plugin from this point in the file does
+ * not affect the page life cycle.
  *
- * @param null
- * @return array $beauty_studio_theme_layout
+ * @since    1.0.0
  */
-if ( ! function_exists( 'beauty_studio_get_default_theme_options' ) ) :
-	function beauty_studio_get_default_theme_options() {
+function hestia_run() {
 
-		$default_theme_options = array(
-
-			/*logo and site title*/
-			'beauty-studio-display-site-logo'              => '',
-			'beauty-studio-display-site-title'             => 1,
-			'beauty-studio-display-site-tagline'           => 1,
-
-			/*header height*/
-			'beauty-studio-header-height'                  => 300,
-			'beauty-studio-header-image-display'           => 'normal-image',
-
-			/*header top*/
-			'beauty-studio-enable-header-top'              => '',
-			'beauty-studio-header-top-menu-display-selection' => 'right',
-			'beauty-studio-header-top-news-display-selection' => 'left',
-			'beauty-studio-header-top-social-display-selection' => 'right',
-			'beauty-studio-newsnotice-title'               => esc_html__( 'News :', 'beauty-studio' ),
-			'beauty-studio-newsnotice-cat'                 => 0,
-
-			/*menu options*/
-			'beauty-studio-enable-transparent'             => 1,
-			'beauty-studio-enable-sticky'                  => '',
-			'beauty-studio-menu-right-button-options'      => 'disable',
-			'beauty-studio-menu-right-button-title'        => esc_html__( 'Request a Quote', 'beauty-studio' ),
-			'beauty-studio-menu-right-button-link'         => '',
-			'beauty-studio-enable-cart-icon'               => '',
-
-			/*feature section options*/
-			'beauty-studio-enable-feature'                 => '',
-			'beauty-studio-slider-selection-from'          => 'from-page',
-			'beauty-studio-slides-data'                    => '',
-			'beauty-studio-feature-slider-enable-animation' => 1,
-			'beauty-studio-feature-slider-display-title'   => 1,
-			'beauty-studio-feature-slider-display-excerpt' => 1,
-			'beauty-studio-fs-image-display-options'       => 'full-screen-bg',
-			'beauty-studio-feature-slider-text-align'      => 'text-left',
-
-			/*basic info*/
-			'beauty-studio-feature-info-display-options'   => 'hide',
-			'beauty-studio-feature-info-number'            => 4,
-			'beauty-studio-first-info-icon'                => 'fa-calendar',
-			'beauty-studio-first-info-title'               => esc_html__( 'Send Us a Mail', 'beauty-studio' ),
-			'beauty-studio-first-info-desc'                => esc_html__( 'domain@example.com ', 'beauty-studio' ),
-			'beauty-studio-second-info-icon'               => 'fa-map-marker',
-			'beauty-studio-second-info-title'              => esc_html__( 'Our Location', 'beauty-studio' ),
-			'beauty-studio-second-info-desc'               => esc_html__( 'Elmonte California', 'beauty-studio' ),
-			'beauty-studio-third-info-icon'                => 'fa-phone',
-			'beauty-studio-third-info-title'               => esc_html__( 'Call Us', 'beauty-studio' ),
-			'beauty-studio-third-info-desc'                => esc_html__( '01-23456789-10', 'beauty-studio' ),
-			'beauty-studio-forth-info-icon'                => 'fa-envelope-o',
-			'beauty-studio-forth-info-title'               => esc_html__( 'Office Hours', 'beauty-studio' ),
-			'beauty-studio-forth-info-desc'                => esc_html__( '8 hours per day', 'beauty-studio' ),
-
-			/*footer options*/
-			'beauty-studio-footer-copyright'               => esc_html__( '&copy; Dynamic Copyright Text', 'beauty-studio' ),
-			'beauty-studio-footer-copyright-beside-option' => 'footer-menu',
-			'beauty-studio-footer-bg-img'                  => '',
-
-			/*layout/design options*/
-			'beauty-studio-pagination-option'              => 'numeric',
-
-			'beauty-studio-enable-animation'               => '',
-
-			'beauty-studio-single-sidebar-layout'          => 'right-sidebar',
-			'beauty-studio-front-page-sidebar-layout'      => 'right-sidebar',
-			'beauty-studio-archive-sidebar-layout'         => 'right-sidebar',
-
-			'beauty-studio-blog-archive-img-size'          => 'full',
-			'beauty-studio-blog-archive-content-from'      => 'excerpt',
-			'beauty-studio-blog-archive-excerpt-length'    => 42,
-			'beauty-studio-blog-archive-more-text'         => esc_html__( 'Read More', 'beauty-studio' ),
-
-			'beauty-studio-primary-color'                  => '#ec5598',
-			'beauty-studio-header-top-bg-color'            => '#590d88',
-			'beauty-studio-footer-bg-color'                => '#6a1b9a',
-			'beauty-studio-footer-bottom-bg-color'         => '#590d88',
-			'beauty-studio-link-color'                     => '#ec5598',
-			'beauty-studio-link-hover-color'               => '#ed2d83',
-
-			/*Front Page*/
-			'beauty-studio-hide-front-page-content'        => '',
-			'beauty-studio-hide-front-page-header'         => '',
-
-			/*woocommerce*/
-			'beauty-studio-wc-shop-archive-sidebar-layout' => 'no-sidebar',
-			'beauty-studio-wc-product-column-number'       => 4,
-			'beauty-studio-wc-shop-archive-total-product'  => 16,
-			'beauty-studio-wc-single-product-sidebar-layout' => 'no-sidebar',
-
-			/*single post*/
-			'beauty-studio-single-header-title'            => esc_html__( 'Blog', 'beauty-studio' ),
-			'beauty-studio-single-img-size'                => 'full',
-
-			/*theme options*/
-			'beauty-studio-popup-widget-title'             => esc_html__( 'Request a Quote', 'beauty-studio' ),
-			'beauty-studio-show-breadcrumb'                => 1,
-			'beauty-studio-search-placeholder'             => esc_html__( 'Search', 'beauty-studio' ),
-			'beauty-studio-social-data'                    => '',
-		);
-		return apply_filters( 'beauty_studio_default_theme_options', $default_theme_options );
-	}
-endif;
-
-/**
- * Get theme options
- *
- * @since Beauty Studio 1.0.0
- *
- * @return array beauty_studio_theme_options
- */
-if ( ! function_exists( 'beauty_studio_get_theme_options' ) ) :
-	function beauty_studio_get_theme_options() {
-		static $cached_theme_options = null;
-
-		// Skip cache during Customizer preview
-		if ( null !== $cached_theme_options && ! is_customize_preview() ) {
-			return $cached_theme_options;
+	$vendor_file = trailingslashit( get_template_directory() ) . 'vendor/composer/autoload_files.php';
+	if ( is_readable( $vendor_file ) ) {
+		$files = require_once $vendor_file;
+		foreach ( $files as $file ) {
+			if ( is_readable( $file ) ) {
+				include_once $file;
+			}
 		}
+	}
+	add_filter( 'themeisle_sdk_products', 'hestia_load_sdk' );
 
-		$beauty_studio_default_theme_options = beauty_studio_get_default_theme_options();
-		$beauty_studio_get_theme_options     = get_theme_mod( 'beauty_studio_theme_options' );
+	add_filter(
+		'themesle_sdk_namespace_' . md5( get_template_directory() . '/style.css' ),
+		function () {
+			return 'hestia';
+		}
+	);
+	add_filter( 'hestia_pro_hide_license_field', '__return_true' );
+	add_filter(
+		'hestia_pro_lc_no_valid_string',
+		function ( $message ) {
+			$license_page = add_query_arg( array( 'page' => 'hestia-welcome' ), 'admin.php' );
+			return str_replace( '<a href="%s">', '<a href="' . esc_url( $license_page ) . '">', $message );
+		}
+	);
 
-		if ( is_array( $beauty_studio_get_theme_options ) ) {
-			$cached_theme_options = array_merge( $beauty_studio_default_theme_options, $beauty_studio_get_theme_options );
+	if ( class_exists( 'Ti_White_Label', false ) ) {
+		Ti_White_Label::instance( get_template_directory() . '/style.css' );
+	}
+
+	require_once HESTIA_CORE_DIR . 'class-hestia-autoloader.php';
+	$autoloader = new Hestia_Autoloader();
+
+	spl_autoload_register( array( $autoloader, 'loader' ) );
+
+	new Hestia_Core();
+}
+
+/**
+ * Loads products array.
+ *
+ * @param array $products All products.
+ *
+ * @return array Products array.
+ */
+function hestia_load_sdk( $products ) {
+	$products[] = get_template_directory() . '/style.css';
+
+	return $products;
+}
+
+require_once( HESTIA_CORE_DIR . 'class-hestia-autoloader.php' );
+
+/**
+ * The start of the app.
+ *
+ * @since   1.0.0
+ */
+hestia_run();
+
+/**
+ * Append theme name to the upgrade link
+ * If the active theme is child theme of Hestia
+ *
+ * @param string $link - Current link.
+ *
+ * @return string $link - New upgrade link.
+ * @package hestia
+ * @since   1.1.75
+ */
+function hestia_upgrade_link( $link ) {
+
+	$theme_name = wp_get_theme()->get_stylesheet();
+
+	$hestia_child_themes = array(
+		'orfeo',
+		'fagri',
+		'tiny-hestia',
+		'christmas-hestia',
+		'jinsy-magazine',
+	);
+
+	if ( $theme_name === 'hestia' ) {
+		return $link;
+	}
+
+	if ( ! in_array( $theme_name, $hestia_child_themes, true ) ) {
+		return $link;
+	}
+
+	$link = add_query_arg(
+		array(
+			'theme' => $theme_name,
+		),
+		$link
+	);
+
+	return $link;
+}
+
+add_filter( 'hestia_upgrade_link_from_child_theme_filter', 'hestia_upgrade_link' );
+
+/**
+ * Check if $no_seconds have passed since theme was activated.
+ * Used to perform certain actions, like displaying upsells or add a new recommended action in About Hestia page.
+ *
+ * @param integer $no_seconds number of seconds.
+ *
+ * @return bool
+ * @since  1.1.45
+ * @access public
+ */
+function hestia_check_passed_time( $no_seconds ) {
+	$activation_time = get_option( 'hestia_time_activated' );
+	if ( ! empty( $activation_time ) ) {
+		$current_time    = time();
+		$time_difference = (int) $no_seconds;
+		if ( $current_time >= $activation_time + $time_difference ) {
+			return true;
 		} else {
-			$cached_theme_options = $beauty_studio_default_theme_options;
+			return false;
 		}
-
-		return $cached_theme_options;
 	}
-endif;
 
-require trailingslashit( get_template_directory() ) . 'acmethemes/init.php';
+	return true;
+}
+
+/**
+ * Legacy code function.
+ */
+function hestia_setup_theme() {
+	return;
+}
+
+/**
+ * Minimize CSS.
+ *
+ * @param string $css Inline CSS.
+ * @return string
+ */
+function hestia_minimize_css( $css ) {
+	if ( empty( $css ) ) {
+		return $css;
+	}
+	// Normalize whitespace.
+	$css = preg_replace( '/\s+/', ' ', $css );
+	// Remove spaces before and after comment.
+	$css = preg_replace( '/(\s+)(\/\*(.*?)\*\/)(\s+)/', '$2', $css );
+	// Remove comment blocks, everything between /* and */, unless.
+	// preserved with /*! ... */ or /** ... */.
+	$css = preg_replace( '~/\*(?![\!|\*])(.*?)\*/~', '', $css );
+	// Remove ; before }.
+	$css = preg_replace( '/;(?=\s*})/', '', $css );
+	// Remove space after , : ; { } */ >.
+	$css = preg_replace( '/(,|:|;|\{|}|\*\/|>) /', '$1', $css );
+	// Remove space before , ; { } ( ) >.
+	$css = preg_replace( '/ (,|;|\{|}|\(|\)|>)/', '$1', $css );
+	// Strips leading 0 on decimal values (converts 0.5px into .5px).
+	$css = preg_replace( '/(:| )0\.([0-9]+)(%|em|ex|px|in|cm|mm|pt|pc)/i', '${1}.${2}${3}', $css );
+	// Strips units if value is 0 (converts 0px to 0).
+	$css = preg_replace( '/(:| )(\.?)0(%|em|ex|px|in|cm|mm|pt|pc)/i', '${1}0', $css );
+	// Converts all zeros value into short-hand.
+	$css = preg_replace( '/0 0 0 0/', '0', $css );
+	// Shortern 6-character hex color codes to 3-character where possible.
+	$css = preg_replace( '/#([a-f0-9])\\1([a-f0-9])\\2([a-f0-9])\\3/i', '#\1\2\3', $css );
+	return trim( $css );
+}

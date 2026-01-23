@@ -1,59 +1,61 @@
 <?php
 /**
- * Template part for displaying single posts.
+ * The default template for displaying content
  *
- * @link https://codex.wordpress.org/Template_Hierarchy
+ * Used for single posts.
  *
- * @package Acme Themes
- * @subpackage Beauty Studio
+ * @package Hestia
+ * @since Hestia 1.0
  */
-$no_blog_image                       = '';
-$beauty_studio_customizer_all_values = beauty_studio_get_theme_options();
 
+$default        = hestia_get_blog_layout_default();
+$sidebar_layout = apply_filters( 'hestia_sidebar_layout', get_theme_mod( 'hestia_blog_sidebar_layout', $default ) );
+$wrap_class     = apply_filters( 'hestia_filter_single_post_content_classes', 'col-md-8 single-post-container' );
 ?>
-<article id="post-<?php the_ID(); ?>" <?php post_class( 'init-animate' ); ?>>
-	<div class="content-wrapper">
+<article id="post-<?php the_ID(); ?>" class="section section-text">
+	<div class="row">
 		<?php
-		$beauty_studio_hide_single_featured_image = beauty_studio_featured_image_display( get_the_ID() );
-		if ( has_post_thumbnail() && 'disable' != $beauty_studio_hide_single_featured_image ) :
-			echo '<div class="single-feat clearfix"><figure class="single-thumb single-thumb-full">';
-			the_post_thumbnail( $beauty_studio_hide_single_featured_image );
-			echo '</figure></div>';
-		else :
-			$no_blog_image = 'no-image';
-		endif;
+		if ( ( $sidebar_layout === 'sidebar-left' ) && ! is_singular( 'elementor_library' ) ) {
+			get_sidebar();
+		}
 		?>
-		<div class="entry-content <?php echo $no_blog_image; ?>">
+		<div class="<?php echo esc_attr( $wrap_class ); ?>" data-layout="<?php echo esc_attr( $sidebar_layout ); ?>">
+
 			<?php
-			if ( 'post' === get_post_type() && has_category() ) :
-				?>
-				<header class="entry-header <?php echo $no_blog_image; ?>">
-					<div class="entry-meta">
-						<?php
-						beauty_studio_cats_lists()
-						?>
-					</div><!-- .entry-meta -->
-				</header><!-- .entry-header -->
-				<?php
-			endif;
+
+			do_action( 'hestia_before_single_post_wrap' );
+
+			if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'single' ) ) {
+
+				echo '<div class="single-post-wrap entry-content">';
+
+				do_action( 'hestia_before_single_post_article' );
+
+				do_action( 'hestia_before_single_post_content' );
+
+				the_content();
+
+				hestia_wp_link_pages(
+					array(
+						'before'      => '<div class="text-center"> <ul class="nav pagination pagination-primary">',
+						'after'       => '</ul> </div>',
+						'link_before' => '<li>',
+						'link_after'  => '</li>',
+					)
+				);
+
+				echo '</div>';
+
+				do_action( 'hestia_after_single_post_article' );
+			}
+
+			echo '</div>';
+			if ( ( $sidebar_layout === 'sidebar-right' ) && ! is_singular( 'elementor_library' ) ) {
+				get_sidebar();
+			}
+
+
 			?>
-			<div class="entry-header-title">
-				<?php
-				the_title( '<h1 class="entry-title">', '</h1>' );
-				?>
-			</div>
-			<footer class="entry-footer">
-				<?php beauty_studio_entry_footer(); ?>
-			</footer><!-- .entry-footer -->
-			<?php
-			the_content();
-			wp_link_pages(
-				array(
-					'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'beauty-studio' ),
-					'after'  => '</div>',
-				)
-			);
-			?>
-		</div><!-- .entry-content -->
-	</div>
-</article><!-- #post-## -->
+		</div>
+</article>
+

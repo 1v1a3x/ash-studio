@@ -1,86 +1,53 @@
 <?php
 /**
- * The header for our theme.
+ * The template for displaying the header
  *
- * This is the template that displays all of the <head> section and everything up until <div id="content">
+ * Displays all of the head element and everything up until the page header div.
  *
- * @link https://developer.wordpress.org/themes/basics/template-files/#template-partials
- *
- * @package Acme Themes
- * @subpackage Beauty Studio
+ * @package Hestia
+ * @since Hestia 1.0
  */
+$wrapper_div_classes = 'wrapper ';
+if ( is_single() ) {
+	$wrapper_div_classes .= join( ' ', get_post_class() );
+}
 
-/**
- * beauty_studio_action_before_head hook
- * @since Beauty Studio 1.0.0
- *
- * @hooked beauty_studio_set_global -  0
- * @hooked beauty_studio_doctype -  10
- */
-do_action( 'beauty_studio_action_before_head' );?>
-	<head>
+$layout               = apply_filters( 'hestia_header_layout', get_theme_mod( 'hestia_header_layout', 'default' ) );
+$disabled_frontpage   = get_theme_mod( 'disable_frontpage_sections', false );
+$wrapper_div_classes .=
+	(
+		( is_front_page() && ! is_page_template() && ! is_home() && false === (bool) $disabled_frontpage ) ||
+		( class_exists( 'WooCommerce', false ) && ( is_product() || is_product_category() ) ) ||
+		( is_archive() && ( class_exists( 'WooCommerce', false ) && ! is_shop() ) )
+	) ? '' : ' ' . $layout . ' ';
 
-		<?php
-		/**
-		 * beauty_studio_action_before_wp_head hook
-		 * @since Beauty Studio 1.0.0
-		 *
-		 * @hooked beauty_studio_before_wp_head -  10
-		 */
-		do_action( 'beauty_studio_action_before_wp_head' );
+$header_class = '';
+$hide_top_bar = get_theme_mod( 'hestia_top_bar_hide', true );
+if ( (bool) $hide_top_bar === false ) {
+	$header_class .= 'header-with-topbar';
+}
 
-		wp_head();
-		?>
+?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
 
-	</head>
-<body <?php body_class();?>>
+<head>
+	<meta charset='<?php bloginfo( 'charset' ); ?>'>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="profile" href="http://gmpg.org/xfn/11">
+	<?php if ( is_singular() && pings_open( get_queried_object() ) ) : ?>
+		<link rel="pingback" href="<?php bloginfo( 'pingback_url' ); ?>">
+	<?php endif; ?>
+	<?php wp_head(); ?>
+</head>
 
-<?php
-/**
- * WordPress Default Hook
- * Triggered after the opening <body> tag.
- * wp_body_open hook
- *
- * @since WordPress 5.2
- *
- */
-do_action( 'wp_body_open' );
-/**
- * beauty_studio_action_before hook
- * @since Beauty Studio 1.0.0
- *
- * @hooked beauty_studio_site_start - 20
- */
-do_action( 'beauty_studio_action_before' );
-
-/**
- * beauty_studio_action_before_header hook
- * @since Beauty Studio 1.0.0
- *
- * @hooked beauty_studio_skip_to_content - 10
- */
-do_action( 'beauty_studio_action_before_header' );
-
-/**
- * beauty_studio_action_header hook
- * @since Beauty Studio 1.0.0
- *
- * @hooked beauty_studio_header - 10
- */
-do_action( 'beauty_studio_action_header' );
-
-/**
- * beauty_studio_action_after_header hook
- * @since Beauty Studio 1.0.0
- *
- * @hooked null
- */
-do_action( 'beauty_studio_action_after_header' );
-
-/**
- * beauty_studio_action_before_content hook
- * @since Beauty Studio 1.0.0
- *
- * @hooked null
- */
-do_action( 'beauty_studio_action_before_content' );
+<body <?php body_class(); ?>>
+	<?php wp_body_open(); ?>
+	<div class="<?php echo esc_attr( $wrapper_div_classes ); ?>">
+		<header class="header <?php echo esc_attr( $header_class ); ?>">
+			<?php
+			hestia_before_header_trigger();
+			do_action( 'hestia_do_top_bar' );
+			do_action( 'hestia_do_header' );
+			hestia_after_header_trigger();
+			?>
+		</header>
