@@ -1,56 +1,40 @@
 <?php
 /**
- * The default template for displaying content
+ * Template part for displaying page content in page.php.
  *
- * Used for pages.
+ * @link https://codex.wordpress.org/Template_Hierarchy
  *
- * @package Hestia
- * @since Hestia 1.0
+ * @package Glow
  */
+
 ?>
 
-<?php
-$sidebar_layout = apply_filters( 'hestia_sidebar_layout', get_theme_mod( 'hestia_page_sidebar_layout', 'full-width' ) );
-$wrap_class     = apply_filters( 'hestia_filter_page_content_classes', 'col-md-8 page-content-wrap ' );
-?>
+<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+	<header class="entry-header">
+		<?php the_title( '<h1 class="entry-title">', '</h1>' ); ?>
+	</header><!-- .entry-header -->
 
-	<article id="post-<?php the_ID(); ?>" class="section section-text">
-		<div class="row">
-			<?php
-			if ( $sidebar_layout === 'sidebar-left' ) {
-				do_action( 'hestia_page_sidebar' );
-			}
-			?>
-			<div class="<?php echo esc_attr( $wrap_class ); ?>">
-				<?php
-				do_action( 'hestia_before_page_content' );
+	<div class="entry-content">
+		<?php
+			the_content();
+			wp_link_pages( array(
+				'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'glow' ),
+				'after'  => '</div>',
+			) );
+		?>
+	</div><!-- .entry-content -->
 
-				the_content();
-
-				hestia_wp_link_pages(
-					array(
-						'before'      => '<div class="text-center"> <ul class="nav pagination pagination-primary">',
-						'after'       => '</ul> </div>',
-						'link_before' => '<li>',
-						'link_after'  => '</li>',
-					)
-				);
-
-				echo apply_filters( 'hestia_filter_blog_social_icons', '' );
-
-				if ( comments_open() || get_comments_number() ) :
-					comments_template();
-				endif;
-				?>
-			</div>
-			<?php
-			if ( $sidebar_layout === 'sidebar-right' ) {
-				do_action( 'hestia_page_sidebar' );
-			}
-			?>
-		</div>
-	</article>
-<?php
-if ( is_paged() ) {
-	hestia_single_pagination();
-}
+	<footer class="entry-footer">
+		<?php
+			edit_post_link(
+				sprintf(
+					/* translators: %s: Name of current post */
+					esc_html__( 'Edit %s', 'glow' ),
+					the_title( '<span class="screen-reader-text">"', '"</span>', false )
+				),
+				'<span class="edit-link">',
+				'</span>'
+			);
+		?>
+	</footer><!-- .entry-footer -->
+</article><!-- #post-## -->
